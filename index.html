@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صانع صور الاقتباسات</title>
+<meta name="claude:search" content="أداة لتصميم صور اقتباسات عربية بجودة عالية: اكتب النص، أضف صورتك واسمك ويوزرك، وظلّل كلمات بخط برتقالي، ثم حمّل الصورة PNG بدقة مضاعفة. تشبه قوالب Canva لمنشورات السوشيال ميديا.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@500;700&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;700&family=Lalezar&family=Changa:wght@500;700&family=Poppins:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f2;--card:#fff;--tx:#1b1b1b;--mut:#6b6b6b;--bd:#ddd9d0;--ac:#ff8a14}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--card:#222;--tx:#f1f1f1;--mut:#a5a5a5;--bd:#3a3a3a}}
+:root[data-theme="dark"]{--bg:#161616;--card:#222;--tx:#f1f1f1;--mut:#a5a5a5;--bd:#3a3a3a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:16px}
+@media(min-width:820px){main{grid-template-columns:340px 1fr;align-items:start}.prev{position:sticky;top:16px}}
+h1{font-size:20px;margin:0 0 4px;grid-column:1/-1}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;display:grid;gap:10px}
+label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+input[type=text],textarea,select{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input[type=color]{width:100%;height:36px;border:1px solid var(--bd);border-radius:8px;background:none;padding:2px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px}
+button{padding:12px;border:0;border-radius:10px;background:var(--ac);color:#111;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+button.alt{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.prev{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--bd)}
+#msg{font-size:13px;color:var(--mut);min-height:18px;margin-top:8px}
+#out{max-width:100%;margin-top:8px;display:none;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>صانع صور الاقتباسات</h1>
+<section class="panel">
+<label>النص<textarea id="text">اطمئن، فربُّ الأسباب قادرٌ على أن يهبك ما يفوق خيالك.</textarea></label>
+<label>الكلمات المظلّلة بالبرتقالي<input type="text" id="hl" value="يفوق خيالك."></label>
+<label>الاسم<input type="text" id="name" value="اسمك هنا" dir="auto"></label>
+<label>اليوزر<input type="text" id="handle" value="@username" dir="ltr"></label>
+<label>صورتك الشخصية<input type="file" id="file" accept="image/*"></label>
+<label class="chk"><input type="checkbox" id="showhead" checked> إظهار الصورة والاسم</label>
+<div class="row">
+<label>شكل الإطار<select id="frame"><option value="blob">blob</option><option value="circle">دائرة</option><option value="round">مربع مدوّر</option></select></label>
+<label>تكبير الصورة<input type="range" id="zoom" min="1" max="3" step="0.05" value="1"></label>
+<label class="chk"><input type="checkbox" id="ring"> حدّ ملوّن</label>
+</div>
+<div class="row">
+<label>أفقي<input type="range" id="offx" min="-50" max="50" value="0"></label>
+<label>رأسي<input type="range" id="offy" min="-50" max="50" value="0"></label>
+<span></span>
+</div>
+<div class="row">
+<label>الخط<select id="font"><option>Aref Ruqaa</option><option>Reem Kufi</option><option>Cairo</option><option>Amiri</option><option>Lalezar</option><option>Changa</option></select></label>
+<label>المقاس<select id="size"><option value="sq">مربع</option><option value="po">بورتريه 4:5</option><option value="st">ستوري 9:16</option></select></label>
+<label>الحجم<input type="range" id="fs" min="36" max="110" value="64"></label>
+</div>
+<div class="row">
+<label>الخلفية<input type="color" id="cbg" value="#ffffff"></label>
+<label>النص<input type="color" id="ctx" value="#000000"></label>
+<label>التظليل<input type="color" id="cac" value="#ff8a14"></label>
+</div>
+<button id="dl">تحميل الصورة (PNG)</button>
+<button id="view" class="alt">عرض الصورة للحفظ بالضغط المطوّل</button>
+</section>
+<section class="prev">
+<canvas id="cv" width="2160" height="2160"></canvas>
+<div id="msg"></div>
+<img id="out" alt="الصورة الناتجة">
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv');
+const SZ={sq:[1080,1080],po:[1080,1350],st:[1080,1920]};
+function framePath(t){const p=new Path2D();if(t==='circle')p.arc(50,50,50,0,Math.PI*2);else if(t==='round')p.roundRect(0,0,100,100,28);else p.addPath(new Path2D('M48 3C68 -3 96 9 97 32C98 51 77 53 74 67C71 83 57 99 38 97C15 95 1 77 3 54C5 29 28 9 48 3Z'));return p}
+let avatar=null, tok=0;
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{avatar=im;draw()};im.src=URL.createObjectURL(f)};
+document.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type!=='file')el.addEventListener('input',draw)});
+function wrap(c,text,hl,maxW){
+  const hw=hl.trim().split(/\s+/).filter(Boolean), lines=[];
+  const space=c.measureText(' ').width;
+  text.split('\n').forEach(p=>{
+    const ws=p.trim().split(/\s+/).filter(Boolean).map(w=>({w,h:false,m:c.measureText(w).width}));
+    if(hw.length)for(let i=0;i+hw.length<=ws.length;i++){if(hw.every((x,j)=>ws[i+j].w===x))for(let j=0;j<hw.length;j++)ws[i+j].h=true}
+    let cur=[],wd=0;
+    ws.forEach(o=>{const add=cur.length?o.m+space:o.m;if(cur.length&&wd+add>maxW){lines.push({ws:cur,wd});cur=[o];wd=o.m}else{cur.push(o);wd+=add}});
+    if(cur.length)lines.push({ws:cur,wd});
+  });
+  return {lines,space};
+}
+async function draw(){
+  const my=++tok,[W,H]=SZ[$('size').value],k=2,ff=$('font').value,fs=+$('fs').value;
+  try{await Promise.all([document.fonts.load(`700 ${fs}px "${ff}"`,'ابت'),document.fonts.load('700 40px Poppins'),document.fonts.load('40px "Patrick Hand"')])}catch(e){}
+  if(my!==tok)return;
+  cv.width=W*k;cv.height=H*k;
+  const c=cv.getContext('2d');c.scale(k,k);
+  c.fillStyle=$('cbg').value;c.fillRect(0,0,W,H);
+  c.font=`700 ${fs}px "${ff}"`;
+  const {lines,space}=wrap(c,$('text').value,$('hl').value,W*0.82);
+  const lh=fs*1.65, th=lines.length*lh, head=$('showhead').checked, hh=head?150:0, gap=head?120:0;
+  const total=hh+gap+th; let top=Math.max(70,H*0.42-total/2);
+  if(head){
+    const s=150,name=$('name').value,hd=$('handle').value;
+    c.font='700 58px Poppins, Cairo, sans-serif';const w1=c.measureText(name).width;
+    c.font='42px "Patrick Hand", Poppins, sans-serif';const w2=c.measureText(hd).width;
+    const tw=Math.max(w1,w2),x0=W/2-(s+36+tw)/2;
+    const P=framePath($('frame').value);
+    c.save();c.translate(x0,top);c.scale(s/100,s/100);
+    c.save();
+    if(avatar){c.clip(P);const r=Math.max(100/avatar.width,100/avatar.height)*(+$('zoom').value),w=avatar.width*r,h=avatar.height*r;c.drawImage(avatar,(100-w)/2+(+$('offx').value),(100-h)/2+(+$('offy').value),w,h)}
+    else{c.fillStyle='#cfd3d8';c.fill(P)}
+    c.restore();
+    if($('ring').checked){c.lineWidth=4;c.strokeStyle=$('cac').value;c.stroke(P)}
+    c.restore();
+    c.direction='ltr';c.textAlign='left';c.textBaseline='alphabetic';
+    c.fillStyle=$('ctx').value;c.font='700 58px Poppins, Cairo, sans-serif';c.fillText(name,x0+s+36,top+s/2-4);
+    c.fillStyle='#888';c.font='42px "Patrick Hand", Poppins, sans-serif';c.fillText(hd,x0+s+36,top+s/2+46);
+  }
+  const ty=top+hh+gap;
+  c.direction='rtl';c.textAlign='right';c.textBaseline='alphabetic';c.font=`700 ${fs}px "${ff}"`;
+  lines.forEach((ln,i)=>{
+    const base=ty+i*lh+fs;let x=W/2+ln.wd/2,l=1e9,r=-1e9;
+    const pos=ln.ws.map(o=>{const p={o,x};if(o.h){l=Math.min(l,x-o.m);r=Math.max(r,x)}x-=o.m+space;return p});
+    if(r>l){c.fillStyle=$('cac').value;c.fillRect(l-6,base-fs*0.08,r-l+12,fs*0.2)}
+    c.fillStyle=$('ctx').value;pos.forEach(p=>c.fillText(p.o.w,p.x,base));
+  });
+  $('msg').textContent=`${W*k} × ${H*k} بكسل`;
+}
+function make3d(){
+  const w=cv.width,h=cv.height,pad=Math.round(Math.max(w,h)*0.17),o=document.createElement('canvas');
+  o.width=w+pad*2;o.height=h+pad*2;const c=o.getContext('2d');
+  const g=c.createLinearGradient(0,0,o.width,o.height);g.addColorStop(0,'#3b3f94');g.addColorStop(1,'#0f1020');
+  c.fillStyle=g;c.fillRect(0,0,o.width,o.height);
+  c.translate(o.width/2,o.height/2);c.rotate(-0.06);
+  const rad=w*0.035,depth=Math.round(w*0.012),rr=(x,y)=>{c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,rad)};
+  c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=w*0.06;c.shadowOffsetY=w*0.04;c.shadowOffsetX=w*0.02;
+  rr(depth,depth);c.fillStyle='#bbb';c.fill();c.shadowColor='transparent';
+  for(let i=depth;i>0;i-=2){rr(i,i);c.fillStyle=(i%4)?'#d0d0d0':'#c4c4c4';c.fill()}
+  c.save();rr(0,0);c.clip();c.drawImage(cv,-w/2,-h/2);
+  const gl=c.createLinearGradient(-w/2,-h/2,w/2,h/2);gl.addColorStop(0,'rgba(255,255,255,.22)');gl.addColorStop(.4,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(0,0,0,.08)');
+  c.fillStyle=gl;c.fillRect(-w/2,-h/2,w,h);c.restore();
+  return o;
+}
+function blob(){const src=cv;return new Promise(r=>src.toBlob(r,'image/png'))}
+$('dl').onclick=async()=>{
+  const b=await blob();
+  try{const d=await claude.use('downloads');
+    if(d){await d.save({filename:'quote.png',data:new Uint8Array(await b.arrayBuffer())});return}}catch(e){if(e&&e.code==='declined')return}
+  $('view').click();
+};
+$('view').onclick=async()=>{const b=await blob(),o=$('out');o.src=URL.createObjectURL(b);o.style.display='block';$('msg').textContent='اضغط مطولاً على الصورة بالأسفل واختر حفظ'};
+draw();
+</script>
+</body>
+</html>
